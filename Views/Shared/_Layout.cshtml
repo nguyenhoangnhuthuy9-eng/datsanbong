@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Đặt sân bóng nhanh chóng, tiện lợi – DatSanBong.vn" />
+    <title>@ViewBag.Title</title>
+
+    <!-- Bootstrap 5 Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <style>
+        /* ── DESIGN TOKENS ─────────────────────────────────── */
+        :root {
+            --clr-primary:      #16a34a;   /* green-600 */
+            --clr-primary-dk:   #15803d;   /* green-700 */
+            --clr-primary-lt:   #22c55e;   /* green-500 */
+            --clr-accent:       #86efac;   /* green-300 */
+            --clr-dark:         #0f172a;
+            --clr-dark-2:       #1e293b;
+            --clr-surface:      #f0fdf4;
+            --clr-text:         #1e293b;
+            --clr-text-muted:   #64748b;
+            --clr-border:       #d1fae5;
+            --radius-card:      1rem;
+            --shadow-card:      0 4px 24px rgba(22,163,74,.12);
+            --shadow-lg:        0 8px 40px rgba(22,163,74,.18);
+            --transition:       .25s ease;
+        }
+
+        /* ── BASE ───────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            color: var(--clr-text);
+            background: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        main { flex: 1; }
+
+        /* ── NAVBAR ─────────────────────────────────────────── */
+        .navbar-main {
+            background: linear-gradient(135deg, var(--clr-dark) 0%, var(--clr-dark-2) 100%);
+            padding: .75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            box-shadow: 0 2px 16px rgba(0,0,0,.3);
+        }
+        .navbar-main .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--clr-primary-lt) !important;
+            letter-spacing: -.5px;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+        }
+        .navbar-main .navbar-brand .brand-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: var(--clr-primary-lt);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+        .navbar-main .nav-link {
+            color: rgba(255,255,255,.82) !important;
+            font-weight: 500;
+            padding: .45rem .9rem !important;
+            border-radius: .5rem;
+            transition: var(--transition);
+            font-size: .92rem;
+        }
+        .navbar-main .nav-link:hover,
+        .navbar-main .nav-link.active {
+            color: #fff !important;
+            background: rgba(34,197,94,.15);
+        }
+        .navbar-main .nav-link i { margin-right: .35rem; }
+
+        .btn-nav-primary {
+            background: var(--clr-primary);
+            color: #fff !important;
+            border-radius: .5rem;
+            padding: .4rem 1.1rem !important;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-nav-primary:hover { background: var(--clr-primary-dk) !important; transform: translateY(-1px); }
+
+        .btn-nav-outline {
+            border: 1.5px solid rgba(255,255,255,.4);
+            color: rgba(255,255,255,.85) !important;
+            border-radius: .5rem;
+            padding: .38rem 1rem !important;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .btn-nav-outline:hover { border-color: var(--clr-primary-lt); color: var(--clr-primary-lt) !important; }
+
+        /* User dropdown */
+        .user-avatar {
+            width: 34px; height: 34px;
+            background: var(--clr-primary);
+            color: #fff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: .85rem;
+        }
+
+        /* ── FOOTER ─────────────────────────────────────────── */
+        .site-footer {
+            background: var(--clr-dark);
+            color: rgba(255,255,255,.65);
+            padding: 2.5rem 0 1.5rem;
+            margin-top: auto;
+        }
+        .site-footer .footer-brand { color: var(--clr-primary-lt); font-weight: 700; font-size: 1.1rem; }
+        .site-footer a { color: rgba(255,255,255,.65); text-decoration: none; transition: color var(--transition); }
+        .site-footer a:hover { color: var(--clr-primary-lt); }
+        .site-footer .footer-divider { border-color: rgba(255,255,255,.12); }
+        .site-footer .social-icon {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,.08);
+            border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .site-footer .social-icon:hover { background: var(--clr-primary); }
+
+        /* ── AUTH PAGES ─────────────────────────────────────── */
+        .auth-page {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--clr-surface) 0%, #dcfce7 100%);
+            padding: 2rem 0;
+        }
+        .auth-card {
+            background: #fff;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-lg);
+            padding: 2.5rem 2rem;
+            border: 1px solid var(--clr-border);
+        }
+        .auth-icon {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-lt));
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; color: #fff;
+            margin: 0 auto 1.2rem;
+            box-shadow: 0 4px 16px rgba(22,163,74,.35);
+        }
+        .auth-title {
+            text-align: center; font-weight: 800;
+            font-size: 1.6rem; color: var(--clr-dark);
+            margin-bottom: .25rem;
+        }
+        .auth-subtitle { text-align: center; color: var(--clr-text-muted); font-size: .92rem; margin-bottom: 1.75rem; }
+
+        /* Floating label override */
+        .form-floating > .form-control:focus,
+        .form-floating > .form-control:not(:placeholder-shown) { padding-top: 1.625rem; padding-bottom: .625rem; }
+        .form-control:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 .25rem rgba(22,163,74,.15); }
+
+        /* Toggle password button */
+        .btn-toggle-pass {
+            position: absolute; right: .75rem; top: 50%;
+            transform: translateY(-50%);
+            border: none; background: transparent;
+            color: var(--clr-text-muted); cursor: pointer;
+            z-index: 10; padding: .25rem;
+            transition: color var(--transition);
+        }
+        .btn-toggle-pass:hover { color: var(--clr-primary); }
+
+        /* Auth buttons */
+        .btn-auth {
+            padding: .75rem 1.5rem;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: .6rem;
+            transition: all var(--transition);
+        }
+        .btn-auth:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(22,163,74,.35); }
+
+        .auth-link { color: var(--clr-primary); }
+        .auth-link:hover { color: var(--clr-primary-dk); }
+        .auth-link-secondary { color: var(--clr-text-muted); font-size: .9rem; }
+        .auth-link-secondary:hover { color: var(--clr-primary); }
+
+        /* Password strength */
+        .strength-label { display: flex; justify-content: space-between; font-size: .8rem; margin-bottom: .3rem; }
+        .strength-track { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .strength-fill { height: 100%; border-radius: 99px; transition: all .4s ease; }
+
+        /* ── ALERT ─────────────────────────────────────────── */
+        .alert { border-radius: .6rem; }
+
+        /* ── GENERAL CARDS ─────────────────────────────────── */
+        .card {
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+        .badge-status {
+            padding: .35em .75em;
+            border-radius: 99px;
+            font-size: .78rem;
+            font-weight: 600;
+        }
+        .badge-cho-duyet   { background: #fef9c3; color: #854d0e; }
+        .badge-da-duyet    { background: #dcfce7; color: #15803d; }
+        .badge-da-huy      { background: #fee2e2; color: #991b1b; }
+        .badge-hoat-dong   { background: #dcfce7; color: #15803d; }
+        .badge-ngung-hoat-dong { background: #f1f5f9; color: #64748b; }
+
+        /* min-vh helper */
+        .min-vh-80 { min-height: 80vh; }
+
+        /* ── BUTTONS GLOBAL ─────────────────────────────────── */
+        .btn-primary {
+            background: var(--clr-primary);
+            border-color: var(--clr-primary);
+        }
+        .btn-primary:hover {
+            background: var(--clr-primary-dk);
+            border-color: var(--clr-primary-dk);
+        }
+        .btn-outline-primary {
+            color: var(--clr-primary);
+            border-color: var(--clr-primary);
+        }
+        .btn-outline-primary:hover {
+            background: var(--clr-primary);
+            border-color: var(--clr-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- ═══ NAVBAR ═══════════════════════════════════════════ -->
+    <nav class="navbar navbar-main navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                <i class="bi bi-dribbble"></i>
+                DatSanBong<span class="brand-dot ms-1"></span>
+            </a>
+
+            <button class="navbar-toggler border-0 text-white" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Index", "Home")">
+                            <i class="bi bi-house"></i>Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="@Url.Action("Index", "SanBong")">
+                            <i class="bi bi-grid"></i>Danh sách sân
+                        </a>
+                    </li>
+                    @if (Session["VaiTro"] != null && Session["VaiTro"].ToString() == "Admin")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "Admin")">
+                                <i class="bi bi-speedometer2"></i>Dashboard
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Auth nav right -->
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    @if (Session["MaND"] != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("LichSu", "DatSan")">
+                                <i class="bi bi-clock-history"></i>Lịch sử đặt sân
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+                               id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="user-avatar">@(Session["HoTen"]?.ToString().Substring(0, 1).ToUpper())</div>
+                                <span class="d-none d-lg-inline text-white">@Session["HoTen"]</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="border-radius:.75rem; min-width:200px">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-semibold">@Session["HoTen"]</div>
+                                    <small class="text-muted">@Session["VaiTro"]</small>
+                                </li>
+                                @if (Session["VaiTro"].ToString() == "Admin")
+                                {
+                                    <li>
+                                        <a class="dropdown-item" href="@Url.Action("Index", "Admin")">
+                                            <i class="bi bi-speedometer2 me-2 text-success"></i>Dashboard
+                                        </a>
+                                    </li>
+                                }
+                                <li>
+                                    <a class="dropdown-item" href="@Url.Action("LichSu", "DatSan")">
+                                        <i class="bi bi-clock-history me-2 text-success"></i>Lịch sử đặt sân
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    @using (Html.BeginForm("DangXuat", "Account", FormMethod.Post, new { @class = "d-inline" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                        </button>
+                                    }
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link btn-nav-outline" href="@Url.Action("DangNhap", "Account")">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn-nav-primary" href="@Url.Action("DangKy", "Account")">
+                                <i class="bi bi-person-plus me-1"></i>Đăng ký
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ MAIN CONTENT ════════════════════════════════════ -->
+    <main>
+        @if (TempData["ThanhCong"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["ThanhCong"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["LoiThongBao"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["LoiThongBao"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- ═══ FOOTER ═══════════════════════════════════════════ -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-md-4">
+                    <div class="footer-brand mb-2"><i class="bi bi-dribbble me-2"></i>DatSanBong</div>
+                    <p class="small mb-3">Nền tảng đặt sân bóng trực tuyến hàng đầu. Nhanh chóng, tiện lợi, an toàn.</p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-youtube"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h6 class="text-white fw-600 mb-3">Khám phá</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-1"><a href="@Url.Action("Index","Home")">Trang chủ</a></li>
+                        <li class="mb-1"><a href="@Url.Action("Index","SanBong")">Danh sách sân</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6 class="text-white fw-600 mb-3">Liên hệ</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-1"><i class="bi bi-telephone me-2"></i>0901 234 567</li>
+                        <li class="mb-1"><i class="bi bi-envelope me-2"></i>info@datsanbong.vn</li>
+                        <li class="mb-1"><i class="bi bi-geo-alt me-2"></i>TP. Hồ Chí Minh</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-divider" />
+            <div class="text-center small">
+                &copy; @DateTime.Now.Year DatSanBong. Bản quyền thuộc về DatSanBong.vn
+            </div>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
